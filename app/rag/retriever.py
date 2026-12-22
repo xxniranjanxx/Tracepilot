@@ -7,6 +7,7 @@ def retrieve_incidents(
     top_k: int = 3,
     priority: str | None = None,
     resolution_category: str | None = None,
+    max_distance: float | None = None,
 ) -> list[dict]:
     """
     Retrieve semantically similar incidents from ChromaDB.
@@ -19,6 +20,8 @@ def retrieve_incidents(
 
     if top_k < 1:
         raise ValueError("top_k must be at least 1.")
+    if max_distance is not None and not 0 <= max_distance <= 2:
+        raise ValueError("max_distance must be between 0 and 2.")
 
     collection = get_incident_collection()
 
@@ -62,5 +65,11 @@ def retrieve_incidents(
                 "distance": results["distances"][0][index],
             }
         )
+    if max_distance is not None:
+        retrieved_incidents = [
+            incident
+            for incident in retrieved_incidents
+            if incident["distance"] <= max_distance
+        ]
 
     return retrieved_incidents

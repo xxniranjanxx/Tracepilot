@@ -117,3 +117,61 @@ def test_reject_invalid_top_k():
             query="Database connection failure",
             top_k=0,
         )
+def test_distance_filter_rejects_result(monkeypatch):
+    collection = FakeCollection()
+
+    monkeypatch.setattr(
+        retriever,
+        "get_incident_collection",
+        lambda: collection,
+    )
+
+    results = retriever.retrieve_incidents(
+        query="Database connection failure",
+        max_distance=0.1,
+    )
+
+    assert results == []
+
+
+def test_distance_filter_accepts_result(monkeypatch):
+    collection = FakeCollection()
+
+    monkeypatch.setattr(
+        retriever,
+        "get_incident_collection",
+        lambda: collection,
+    )
+
+    results = retriever.retrieve_incidents(
+        query="Database connection failure",
+        max_distance=0.2,
+    )
+
+    assert len(results) == 1
+
+
+def test_distance_filter_boundary(monkeypatch):
+    collection = FakeCollection()
+
+    monkeypatch.setattr(
+        retriever,
+        "get_incident_collection",
+        lambda: collection,
+    )
+
+    results = retriever.retrieve_incidents(
+        query="Database connection failure",
+        max_distance=0.15,
+    )
+
+    assert len(results) == 1
+
+
+@pytest.mark.parametrize("threshold", [-0.1, 2.1])
+def test_invalid_distance_threshold(threshold):
+    with pytest.raises(ValueError):
+        retriever.retrieve_incidents(
+            query="Database connection failure",
+            max_distance=threshold,
+        )
