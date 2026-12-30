@@ -7,13 +7,14 @@ from sqlalchemy.orm import Session
 from app.db.database import get_db
 from app.db.models import IncidentRecord
 from app.models.incident import Incident, IncidentUpdate
+from app.api.troubleshooting import router as troubleshooting_router
 
 app = FastAPI(
     title="TracePilot API",
     description="AI-powered RPA Incident Response and Troubleshooting",
     version="0.3.0"
 )
-
+app.include_router(troubleshooting_router)
 
 @app.get("/health", tags=["System"])
 def health_check():
